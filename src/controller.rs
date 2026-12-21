@@ -62,7 +62,10 @@ use crate::{
     animation_state_data::AnimationStateData,
     c::c_void,
     color::Color,
-    draw::{ColorSpace, CombinedDrawer, CullDirection, SimpleDrawer},
+    draw::{
+        ColorSpace, CombinedDrawBuffer, CombinedDrawer, CombinedRenderable, CullDirection,
+        SimpleDrawer,
+    },
     skeleton::Skeleton,
     skeleton_clipping::SkeletonClipping,
     skeleton_data::SkeletonData,
@@ -207,6 +210,23 @@ impl SkeletonController {
                 attachment_renderer_object: renderable.attachment_renderer_object,
             })
             .collect()
+    }
+
+    /// Render the skeleton using the [`CombinedDrawer`] into a reusable [`CombinedDrawBuffer`].
+    ///
+    /// Same output as [`SkeletonController::combined_renderables`], without per-frame
+    /// allocations after the buffer has warmed up. The returned slice is valid until the next
+    /// draw with the same buffer.
+    pub fn combined_renderables_into<'a>(
+        &mut self,
+        buffer: &'a mut CombinedDrawBuffer,
+    ) -> &'a [CombinedRenderable] {
+        CombinedDrawer {
+            cull_direction: self.settings.cull_direction,
+            premultiplied_alpha: self.settings.premultiplied_alpha,
+            color_space: self.settings.color_space,
+        }
+        .draw_into(&mut self.skeleton, Some(&mut self.clipper), buffer)
     }
 }
 

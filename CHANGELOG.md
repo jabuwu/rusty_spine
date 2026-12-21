@@ -1,6 +1,8 @@
 # 0.8.1 (unreleased)
 - Upstream fixes
   - Fix heap-buffer-overflow in _readVertices for weighted vertices ([EsotericSoftware/spine-runtimes#2992](https://github.com/EsotericSoftware/spine-runtimes/pull/2992))
+- Add `CombinedDrawBuffer`, `CombinedDrawer::draw_into` and `SkeletonController::combined_renderables_into` to reuse allocations across frames
+- Fix `CombinedDrawer` mesh scratch buffer sizing and over-counted mesh vertices
 
 # 0.8.0
 - Upgrade runtime to Spine 4.2
